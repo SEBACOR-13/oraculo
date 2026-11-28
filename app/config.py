@@ -50,5 +50,5 @@ def get_settings() -> Settings:
         db_id=_var("ASTRA_DB_ID"),
         keyspace=_var("ASTRA_KEYSPACE", "shortener"),
         gemini_key=_var("GEMINI_API_KEY"),
-        gemini_model=_var("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=_var("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     )

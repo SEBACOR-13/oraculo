@@ -21,4 +21,4 @@ services:
       - key: ASTRA_KEYSPACE
         value: shortener
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite

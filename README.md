@@ -7,9 +7,9 @@ ninguna escritura se ejecuta sin que el usuario la vea y la confirme.
 
 | | |
 |---|---|
-| **Aplicación** | https://oraculo.onrender.com |
+| **Aplicación** | https://oraculo-ef9k.onrender.com |
 | **Base de datos** | Astra DB, keyspace `shortener` (la del acortador de la Actividad 1) |
-| **Modelo** | Gemini 2.5 Flash, salida JSON estructurada |
+| **Modelo** | Gemini 3.5 Flash-Lite, salida JSON estructurada |
 | **Autor** | Sebastián Alejandro Cortez Apaza |
 
 ## Cómo viaja una pregunta
@@ -67,7 +67,7 @@ la interfaz y las pruebas. Para hablar con Astra y Gemini:
 | `ASTRA_DB_TOKEN` | Token de aplicación de Astra (`AstraCS:...`). Secreto. |
 | `ASTRA_DB_ID` | Identificador de la base. Con él y el token se descarga el Secure Connect Bundle. |
 | `GEMINI_API_KEY` | Clave de Google AI Studio. Secreto. |
-| `GEMINI_MODEL` | Opcional, por defecto `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | Opcional, por defecto `gemini-3.5-flash-lite`. |
 
 ## Despliegue
 
