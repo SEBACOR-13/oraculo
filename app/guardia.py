@@ -50,6 +50,7 @@ class Veredicto:
 
 # ------------------------------------------------------------- una sentencia
 
+
 def _verbo(cql: str) -> str:
     primera = cql.split(None, 1)[0].upper()
     if primera not in VERBOS:
@@ -131,6 +132,7 @@ def _simple(cql: str) -> tuple[str, str]:
 
 # ------------------------------------------------------------------ gemelas
 
+
 def _gemelas_completas(tablas: set[str]) -> None:
     """Toda tabla duplicada que se escribe tiene que ir con su gemela."""
     for nombre in tablas:
@@ -165,6 +167,7 @@ def _lote(cuerpo: str) -> Veredicto:
 
 
 # ------------------------------------------------------------------ entrada
+
 
 def revisar(cql: str) -> Veredicto:
     """Aprueba la sentencia o levanta Rechazo explicando por que no."""

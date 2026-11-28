@@ -27,11 +27,11 @@ from app.esquema import POR_NOMBRE
 class Almacen(Protocol):
     nombre: str
 
-    def ejecutar(self, cql: str, parametros: dict[str, Any]) -> list[dict[str, Any]]:
-        ...
+    def ejecutar(self, cql: str, parametros: dict[str, Any]) -> list[dict[str, Any]]: ...
 
 
 # --------------------------------------------------------- tipos de valores
+
 
 def _partir(texto: str) -> list[str]:
     """Separa por comas que no esten dentro de parentesis."""
@@ -105,6 +105,7 @@ def convertir(cql: str, parametros: dict[str, Any]) -> dict[str, Any]:
 
 # ------------------------------------------------------------------- Astra
 
+
 def _ruta_bundle(s: Settings) -> str:
     """Deja el Secure Connect Bundle en disco y devuelve su ruta.
 
@@ -166,6 +167,7 @@ class Astra:
 
 # ----------------------------------------------------------------- memoria
 
+
 class Memoria:
     """Interprete minimo de las formas de CQL que el guardia aprueba.
 
@@ -185,12 +187,24 @@ class Memoria:
     def _sembrar(self) -> None:
         creado = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
         self.datos["links_by_code"] = [
-            {"code": "upt", "target_url": "https://www.upt.edu.pe",
-             "owner": "sebastian", "created_at": creado},
-            {"code": "bd2", "target_url": "https://cassandra.apache.org",
-             "owner": "sebastian", "created_at": creado},
-            {"code": "luis", "target_url": "https://www.couchbase.com",
-             "owner": "luis", "created_at": creado},
+            {
+                "code": "upt",
+                "target_url": "https://www.upt.edu.pe",
+                "owner": "sebastian",
+                "created_at": creado,
+            },
+            {
+                "code": "bd2",
+                "target_url": "https://cassandra.apache.org",
+                "owner": "sebastian",
+                "created_at": creado,
+            },
+            {
+                "code": "luis",
+                "target_url": "https://www.couchbase.com",
+                "owner": "luis",
+                "created_at": creado,
+            },
         ]
         self.datos["links_by_owner"] = [dict(f) for f in self.datos["links_by_code"]]
         self.datos["click_counts"] = [
@@ -300,6 +314,7 @@ class Memoria:
 
 
 # ----------------------------------------------------------------- fabrica
+
 
 def abrir(s: Settings) -> Almacen:
     """Devuelve la base real si se puede; si no, la de memoria."""

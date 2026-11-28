@@ -22,8 +22,7 @@ from app.config import Settings
 from app.esquema import describir
 
 URL = (
-    "https://generativelanguage.googleapis.com/v1beta/"
-    "models/{modelo}:generateContent"
+    "https://generativelanguage.googleapis.com/v1beta/" "models/{modelo}:generateContent"
 )
 
 INSTRUCCIONES = """\
@@ -127,12 +126,3 @@ def traducir(
         parametros=objeto.get("parametros") or {},
         explicacion=(objeto.get("explicacion") or "").strip(),
     )
-
-
-def comprobar(s: Settings) -> bool:
-    """Pregunta trivial para saber si la clave sirve. La usa /health."""
-    try:
-        traducir(s, "cuantos enlaces hay del dueno sebastian")
-    except ErrorDelModelo:
-        return False
-    return True

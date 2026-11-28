@@ -72,9 +72,9 @@ def _correr(cql: str, parametros: dict[str, Any]) -> dict[str, Any]:
 @app.get("/", response_class=HTMLResponse)
 def panel(request: Request) -> HTMLResponse:
     return plantillas.TemplateResponse(
+        request,
         "chat.html",
         {
-            "request": request,
             "tablas": TABLAS,
             "backend": _almacen.nombre,
             "modelo": _ajustes.gemini_model if _ajustes.modelo_listo else "sin clave",
@@ -96,9 +96,7 @@ def preguntar(cuerpo: Pregunta) -> JSONResponse:
     # El modelo puede decidir que la pregunta no tiene traduccion posible.
     # Eso no es un fallo: es la respuesta correcta y se muestra tal cual.
     if not propuesta.cql:
-        return JSONResponse(
-            {"sin_consulta": True, "explicacion": propuesta.explicacion}
-        )
+        return JSONResponse({"sin_consulta": True, "explicacion": propuesta.explicacion})
 
     try:
         veredicto = revisar(propuesta.cql)
