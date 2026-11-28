@@ -89,3 +89,7 @@ jobs:
           echo "$respuesta" | head -c 600; echo
           echo "$respuesta" | grep -q '"verbo":"SELECT"' \
             || { echo "ERROR: la pregunta no termino en un SELECT."; exit 1; }
+          # Que la base la haya ejecutado: si un parametro llega vacio, la
+          # respuesta trae el SELECT igual, pero con un error en vez de filas.
+          echo "$respuesta" | grep -q '"filas":\[{' \
+            || { echo "ERROR: el SELECT no devolvio filas."; exit 1; }
