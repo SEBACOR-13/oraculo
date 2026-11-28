@@ -1,0 +1,24 @@
+# El servicio como codigo. autoDeploy en false: el unico camino a produccion
+# es el pipeline de GitHub Actions.
+services:
+  - type: web
+    name: oraculo
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      - key: ASTRA_DB_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # El identificador de la base no es secreto: con el y el token la
+      # aplicacion le pide a Astra el Secure Connect Bundle al arrancar.
+      - key: ASTRA_DB_ID
+        value: 6aa9d9c7-1464-4e4e-a136-2c1d57ecd92d
+      - key: ASTRA_KEYSPACE
+        value: shortener
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

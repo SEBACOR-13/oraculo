@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oraculo - preguntarle a Cassandra en espanol</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="interior">
+    <h1>oraculo</h1>
+    <span class="lema">preguntas en espanol, respuestas en CQL</span>
+    <span class="chip {{ 'vivo' if backend == 'astra' else 'falso' }}">
+      base: {{ backend }}
+    </span>
+    <span class="chip {{ 'vivo' if modelo != 'sin clave' else 'falso' }}">
+      modelo: {{ modelo }}
+    </span>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="ejemplos" id="ejemplos">
+      <button type="button">que enlaces tiene sebastian</button>
+      <button type="button">a donde apunta el codigo upt</button>
+      <button type="button">cuantos clics tiene upt</button>
+      <button type="button">sumale 5 clics a bd2</button>
+      <button type="button">borra el enlace luis</button>
+      <button type="button">dime el enlace mas visitado</button>
+    </div>
+
+    <div class="hilo" id="hilo">
+      <div class="burbuja">
+        <p class="explicacion">
+          Escribe una pregunta sobre los enlaces, sus duenos o sus visitas.
+          Te muestro la sentencia CQL que sale de ella antes de ejecutarla, y
+          si la sentencia cambia datos te pido confirmacion.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Tablas</h2>
+    {% for t in tablas %}
+    <div class="tabla-ficha">
+      <b>{{ t.nombre }}</b>
+      <span>particion: {{ t.particion | join(', ') }}</span>
+      {% if t.agrupamiento %}<span>orden: {{ t.agrupamiento | join(', ') }}</span>{% endif %}
+      {% if t.contador %}<span>contador: {{ t.contador }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </aside>
+</main>
+
+<footer>
+  Actividad Grupal - Base de Datos II - Universidad Privada de Tacna
+</footer>
+
+<div class="barra">
+  <form id="formulario" autocomplete="off">
+    <input id="caja" name="pregunta" placeholder="Preguntale algo a la base..." required>
+    <button class="principal" id="enviar">Preguntar</button>
+  </form>
+</div>
+
+<script>
+const hilo = document.getElementById("hilo");
+const caja = document.getElementById("caja");
+const enviar = document.getElementById("enviar");
+
+// Lo que se le manda al modelo como contexto de la conversacion. Incluye
+// las primeras filas de cada resultado: sin ellas, "borra ese enlace" no
+// tiene a que referirse, porque el modelo nunca vio que enlace era.
+const historial = [];
+
+function burbuja(clase) {
+  const d = document.createElement("div");
+  d.className = "burbuja" + (clase ? " " + clase : "");
+  hilo.appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+  return d;
+}
+
+function escapar(t) {
+  const d = document.createElement("div");
+  d.textContent = t === null || t === undefined ? "" : String(t);
+  return d.innerHTML;
+}
+
+function tabla(filas) {
+  if (!filas.length) return '<p class="explicacion">Sin filas.</p>';
+  const columnas = Object.keys(filas[0]);
+  const cabecera = columnas.map((c) => `<th>${escapar(c)}</th>`).join("");
+  const cuerpo = filas
+    .map((f) => "<tr>" + columnas.map((c) => `<td>${escapar(f[c])}</td>`).join("") + "</tr>")
+    .join("");
+  return `<div class="tabla-envoltura"><table><thead><tr>${cabecera}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
+}
+
+function consulta(d) {
+  const params = d.parametros && Object.keys(d.parametros).length
+    ? `\n-- parametros: ${JSON.stringify(d.parametros)}`
+    : "";
+  return `<div class="etiqueta">CQL generado</div><pre>${escapar(d.cql + params)}</pre>`;
+}
+
+async function pedir(ruta, cuerpo) {
+  const r = await fetch(ruta, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  return { ok: r.ok, datos: await r.json() };
+}
+
+function pintarResultado(destino, d) {
+  destino.innerHTML =
+    (d.explicacion ? `<p class="explicacion">${escapar(d.explicacion)}</p>` : "") +
+    consulta(d) +
+    (d.verbo === "SELECT"
+      ? tabla(d.filas || [])
+      : `<p class="bien">Hecho.</p>`);
+}
+
+function pedirConfirmacion(destino, d) {
+  destino.innerHTML =
+    (d.explicacion ? `<p class="explicacion">${escapar(d.explicacion)}</p>` : "") +
+    consulta(d) +
+    `<p class="aviso">Esta sentencia modifica la base (${escapar(d.verbo)} sobre ${escapar(d.tabla)}). Revisala antes de confirmar.</p>` +
+    `<div class="acciones"><button class="principal" data-si>Ejecutar</button><button data-no>Cancelar</button></div>`;
+
+  destino.querySelector("[data-no]").onclick = () => {
+    destino.querySelector(".acciones").outerHTML =
+      '<p class="explicacion">Cancelado. No se toco nada.</p>';
+  };
+
+  destino.querySelector("[data-si]").onclick = async () => {
+    destino.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    const { ok, datos } = await pedir("/api/ejecutar", {
+      cql: d.cql,
+      parametros: d.parametros || {},
+    });
+    destino.querySelector(".acciones").outerHTML = ok
+      ? `<p class="bien">Ejecutado.</p>`
+      : `<p class="malo">${escapar(datos.motivo || datos.error || "No se pudo ejecutar.")}</p>`;
+  };
+}
+
+async function preguntar(texto) {
+  burbuja("mia").innerHTML = `<p class="explicacion">${escapar(texto)}</p>`;
+  const destino = burbuja();
+  destino.innerHTML = '<p class="explicacion">Pensando la consulta...</p>';
+  enviar.disabled = true;
+
+  try {
+    const { ok, datos } = await pedir("/api/preguntar", {
+      pregunta: texto,
+      historial: historial.slice(-6),
+    });
+
+    if (datos.sin_consulta) {
+      destino.innerHTML = `<p class="aviso">${escapar(datos.explicacion)}</p>`;
+    } else if (datos.rechazada) {
+      destino.innerHTML =
+        `<div class="etiqueta">CQL generado y rechazado</div><pre>${escapar(datos.cql)}</pre>` +
+        `<p class="malo">${escapar(datos.motivo)}</p>`;
+    } else if (!ok && datos.error) {
+      destino.innerHTML = `<p class="malo">${escapar(datos.error)}</p>`;
+    } else if (datos.error) {
+      destino.innerHTML = consulta(datos) + `<p class="malo">${escapar(datos.error)}</p>`;
+    } else if (datos.confirmar) {
+      pedirConfirmacion(destino, datos);
+    } else {
+      pintarResultado(destino, datos);
+    }
+
+    if (datos.cql) {
+      historial.push({ rol: "user", texto });
+      historial.push({
+        rol: "model",
+        texto: JSON.stringify({ cql: datos.cql, filas: (datos.filas || []).slice(0, 5) }),
+      });
+    }
+  } catch (e) {
+    destino.innerHTML = `<p class="malo">No se pudo contactar al servidor.</p>`;
+  } finally {
+    enviar.disabled = false;
+    caja.focus();
+  }
+}
+
+document.getElementById("formulario").onsubmit = (e) => {
+  e.preventDefault();
+  const texto = caja.value.trim();
+  if (!texto) return;
+  caja.value = "";
+  preguntar(texto);
+};
+
+document.getElementById("ejemplos").onclick = (e) => {
+  if (e.target.tagName === "BUTTON") preguntar(e.target.textContent.trim());
+};
+</script>
+</body>
+</html>
