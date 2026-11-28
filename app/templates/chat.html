@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>oraculo - preguntarle a Cassandra en espanol</title>
+<title>oraculo · pregúntale a Cassandra en español</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
 <header class="top">
   <div class="interior">
     <h1>oraculo</h1>
-    <span class="lema">preguntas en espanol, respuestas en CQL</span>
+    <span class="lema">preguntas en español, respuestas en CQL</span>
     <span class="chip {{ 'vivo' if backend == 'astra' else 'falso' }}">
       base: {{ backend }}
     </span>
@@ -24,20 +24,20 @@
 <main>
   <section>
     <div class="ejemplos" id="ejemplos">
-      <button type="button">que enlaces tiene sebastian</button>
-      <button type="button">a donde apunta el codigo upt</button>
-      <button type="button">cuantos clics tiene upt</button>
-      <button type="button">sumale 5 clics a bd2</button>
-      <button type="button">borra el enlace luis</button>
-      <button type="button">dime el enlace mas visitado</button>
+      <button type="button">qué enlaces tiene sebastian</button>
+      <button type="button">a dónde apunta el código viETbfR</button>
+      <button type="button">cuántos clics tiene HfY3Fh5</button>
+      <button type="button">súmale 5 clics a HfY3Fh5</button>
+      <button type="button">crea el enlace upt2 hacia https://www.upt.edu.pe para sebastian</button>
+      <button type="button">dime el enlace más visitado</button>
     </div>
 
     <div class="hilo" id="hilo">
       <div class="burbuja">
         <p class="explicacion">
-          Escribe una pregunta sobre los enlaces, sus duenos o sus visitas.
+          Escribe una pregunta sobre los enlaces, sus dueños o sus visitas.
           Te muestro la sentencia CQL que sale de ella antes de ejecutarla, y
-          si la sentencia cambia datos te pido confirmacion.
+          si la sentencia cambia datos te pido confirmación.
         </p>
       </div>
     </div>
@@ -48,7 +48,7 @@
     {% for t in tablas %}
     <div class="tabla-ficha">
       <b>{{ t.nombre }}</b>
-      <span>particion: {{ t.particion | join(', ') }}</span>
+      <span>partición: {{ t.particion | join(', ') }}</span>
       {% if t.agrupamiento %}<span>orden: {{ t.agrupamiento | join(', ') }}</span>{% endif %}
       {% if t.contador %}<span>contador: {{ t.contador }}</span>{% endif %}
     </div>
@@ -57,12 +57,12 @@
 </main>
 
 <footer>
-  Actividad Grupal - Base de Datos II - Universidad Privada de Tacna
+  Actividad Grupal · Base de Datos II · Universidad Privada de Tacna
 </footer>
 
 <div class="barra">
   <form id="formulario" autocomplete="off">
-    <input id="caja" name="pregunta" placeholder="Preguntale algo a la base..." required>
+    <input id="caja" name="pregunta" placeholder="Pregúntale algo a la base..." required>
     <button class="principal" id="enviar">Preguntar</button>
   </form>
 </div>
@@ -130,12 +130,12 @@ function pedirConfirmacion(destino, d) {
   destino.innerHTML =
     (d.explicacion ? `<p class="explicacion">${escapar(d.explicacion)}</p>` : "") +
     consulta(d) +
-    `<p class="aviso">Esta sentencia modifica la base (${escapar(d.verbo)} sobre ${escapar(d.tabla)}). Revisala antes de confirmar.</p>` +
+    `<p class="aviso">Esta sentencia modifica la base (${escapar(d.verbo)} sobre ${escapar(d.tabla)}). Revísala antes de confirmar.</p>` +
     `<div class="acciones"><button class="principal" data-si>Ejecutar</button><button data-no>Cancelar</button></div>`;
 
   destino.querySelector("[data-no]").onclick = () => {
     destino.querySelector(".acciones").outerHTML =
-      '<p class="explicacion">Cancelado. No se toco nada.</p>';
+      '<p class="explicacion">Cancelado. No se tocó nada.</p>';
   };
 
   destino.querySelector("[data-si]").onclick = async () => {
