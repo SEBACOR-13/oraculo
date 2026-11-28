@@ -8,6 +8,7 @@ ninguna escritura se ejecuta sin que el usuario la vea y la confirme.
 | | |
 |---|---|
 | **Aplicación** | https://oraculo-ef9k.onrender.com |
+| **Artículo** | https://dev.to/sebacor13/un-chatbot-sobre-cassandra-el-modelo-sabe-sql-tu-base-no-1j0p |
 | **Base de datos** | Astra DB, keyspace `shortener` (la del acortador de la Actividad 1) |
 | **Modelo** | Gemini 3.5 Flash-Lite, salida JSON estructurada |
 | **Autor** | Sebastián Alejandro Cortez Apaza |

@@ -1,6 +1,6 @@
 ---
 title: "Un chatbot sobre Cassandra: el modelo sabe SQL, tu base no"
-published: false
+published: true
 description: "Construí un chatbot que consulta y modifica Apache Cassandra en lenguaje natural. Lo difícil no fue conectar el modelo, sino todo lo que hay que poner entre lo que el modelo escribe y lo que la base ejecuta."
 tags: cassandra, ai, nosql, devops
 cover_image: ""
